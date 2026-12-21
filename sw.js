@@ -1,5 +1,5 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする
-const CACHE = 'jbooks-v1';
+const CACHE = 'jbooks-v2';
 const FILES = ['./', './index.html', './books.json', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
