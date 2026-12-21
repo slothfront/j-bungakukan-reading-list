@@ -1,0 +1,17 @@
+{
+  "name": "J文学館 読書リスト",
+  "short_name": "読書リスト",
+  "description": "小学館世界J文学館の125作品の読書記録（非公式）",
+  "lang": "ja",
+  "start_url": "./#shelf",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f3f0",
+  "theme_color": "#17302a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
