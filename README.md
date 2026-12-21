@@ -43,7 +43,7 @@ iPhone・iPad では、Safari の共有ボタンから「ホーム画面に追�
 | `books.json` | 125作品のデータ（番号・タイトル・作者・国・対象年齢） |
 | `manifest.webmanifest` | ホーム画面に追加するための設定 |
 | `sw.js` | オフラインで開けるようにするための Service Worker |
-| `icon.svg` / `icon-192.png` / `icon-512.png` | アイコン |
+| `icon-*-v2.png` / `apple-touch-icon-v2.png` / `favicon-32-v2.png` | アイコン（Geminiで作成） |
 
 ## 注意
 
