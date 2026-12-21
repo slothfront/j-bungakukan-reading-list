@@ -240,8 +240,8 @@ $('undo').onclick=()=>{if(last){const [id,b]=last;last=null;if(b)put(id,b);else 
 
 /* ---------- pieces ---------- */
 const st=b=>b.status||'unread';
-let OT={},OTU=new Set();const otOf=b=>b.ot||(b.n&&OT[b.n])||'';
-fetch('books.json').then(r=>r.ok?r.json():[]).then(a=>{a.forEach(x=>{if(x.ot)OT[x.n]=x.ot;if(x.otu)OTU.add(x.n)});if(loaded)renderAll();if(sheetId&&sheetId!=='new')renderSheet()}).catch(()=>{});
+let OT={},OTU=new Set(),OTS=new Set();const otOf=b=>b.ot||(b.n&&OT[b.n])||'';
+fetch('books.json').then(r=>r.ok?r.json():[]).then(a=>{a.forEach(x=>{if(x.ot)OT[x.n]=x.ot;if(x.otu)OTU.add(x.n);if(x.ots)OTS.add(x.n)});if(loaded)renderAll();if(sheetId&&sheetId!=='new')renderSheet()}).catch(()=>{});
 const all=()=>[...books.entries()];
 function cover(id,b){const r=reg(b.country),s=st(b);
   return `<button class="cv ${s}" data-open="${esc(id)}" style="--c:${r[2]}" aria-label="${esc(b.title)}（${LABEL[s]}）">
@@ -315,7 +315,7 @@ function renderSheet(){const sh=$('sheet');
 <details style="margin-top:12px"><summary>まとめて追加する（1行に1冊）</summary><label class="fl">タイトル一覧<textarea id="bulk" placeholder="タイトル / 作者"></textarea></label>
 <p class="note">「タイトル / 作者」と書くと作者も入ります。同じタイトルは追加しません。</p><div class="btns" style="margin-top:10px"><button class="pb" id="bulkb">まとめて追加</button></div></details>`;return}
   const b=books.get(sheetId);if(!b){closeSheet();return}const s=st(b),r=Number(b.rating)||0;
-  sh.innerHTML=`<div class="grab"></div><div class="sh">${cover(sheetId,b)}<div><h2>${esc(b.title)}</h2>${otOf(b)?`<div class="otl" dir="auto">${esc(otOf(b))}</div>`:(OTU.has(b.n)?'<div class="otl">原題：未確認</div>':'')}<p>${b.n?'No.'+esc(b.n)+'<br>':''}${esc(b.author||'')}<br>${esc([b.country,b.age].filter(Boolean).join('・'))}</p></div><button class="x" data-close aria-label="閉じる">${IC.x}</button></div>
+  sh.innerHTML=`<div class="grab"></div><div class="sh">${cover(sheetId,b)}<div><h2>${esc(b.title)}</h2>${otOf(b)?`<div class="otl" dir="auto">${OTS.has(b.n)?'元になった古典：':''}${esc(otOf(b))}</div>`:(OTU.has(b.n)?'<div class="otl">原題：未確認</div>':'')}<p>${b.n?'No.'+esc(b.n)+'<br>':''}${esc(b.author||'')}<br>${esc([b.country,b.age].filter(Boolean).join('・'))}</p></div><button class="x" data-close aria-label="閉じる">${IC.x}</button></div>
 <div class="seg" role="group" aria-label="読書の状態">${['unread','reading','done'].map(k=>`<button class="${k}" data-set="${k}" aria-pressed="${s===k}">${LABEL[k]}</button>`).join('')}</div>
 <div class="fl">評価<div class="stars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${i<=r?'on':''}" aria-label="星${i}つ" aria-pressed="${i<=r}">${IC.star}</button>`).join('')}</div></div>
 <label class="fl">読み終えた日<input type="date" id="f-done" data-f="done" value="${esc(b.done||'')}"></label>
