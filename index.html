@@ -66,6 +66,9 @@ box-shadow:0 1px 3px #0003,0 6px 14px -6px #0006;transition:transform .15s}
 .cv .ti{font:800 clamp(12px,3.4vw,15px)/1.3 "Shippori Mincho",serif;margin:auto 0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .cv .ti.s{font-size:clamp(10.5px,2.9vw,12.5px)}
 .cv .ct{font-size:10px;opacity:.85}
+.cv .ot{font:italic 500 clamp(8.5px,2.3vw,10px)/1.25 Georgia,"Times New Roman","Noto Serif",serif;opacity:.88;margin:-2px 0 6px;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .cv .ot{display:none}
+.otl{text-align:left;font:italic 15px/1.4 Georgia,"Times New Roman","Noto Serif",serif;color:var(--sub);margin:-2px 0 6px}
 .cv.done{filter:saturate(.75)}
 .stamp{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;background:var(--lime);color:#17302a;font:700 11px/34px sans-serif;text-align:center;box-shadow:0 2px 6px #0005;transform:rotate(-12deg)}
 .rib{position:absolute;top:0;right:10px;width:16px;height:30px;background:var(--warm);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
@@ -179,6 +182,7 @@ details summary{min-height:44px;display:flex;align-items:center;color:var(--sub)
 <div class="panel"><h3>月ごとの読了冊数（この1年）</h3><div class="mon" id="mon"></div></div>
 <div class="panel"><h3>国・地域べつ</h3><div id="reg"></div></div>
 <div class="panel"><h3>対象年齢べつ</h3><div id="ages"></div></div>
+<div class="panel" id="otp" hidden><h3>原題が未確認の本</h3><p class="note" id="otn" style="margin:0"></p></div>
 <div class="panel" id="bkp" hidden><h3>データのバックアップ</h3><p class="note" style="margin:0 0 10px">記録はこの端末のブラウザに保存されています。ブラウザのデータを消すと記録も消えるので、ときどき書き出しておくと安心です。</p>
 <div class="btns"><button class="pb" id="exp">ファイルに書き出す</button><label class="sb" style="display:inline-flex;align-items:center;cursor:pointer">ファイルから読み込む<input type="file" id="imp" accept="application/json,.json" hidden></label></div></div>
 </section>
@@ -236,10 +240,12 @@ $('undo').onclick=()=>{if(last){const [id,b]=last;last=null;if(b)put(id,b);else 
 
 /* ---------- pieces ---------- */
 const st=b=>b.status||'unread';
+let OT={},OTU=new Set();const otOf=b=>b.ot||(b.n&&OT[b.n])||'';
+fetch('books.json').then(r=>r.ok?r.json():[]).then(a=>{a.forEach(x=>{if(x.ot)OT[x.n]=x.ot;if(x.otu)OTU.add(x.n)});if(loaded)renderAll();if(sheetId&&sheetId!=='new')renderSheet()}).catch(()=>{});
 const all=()=>[...books.entries()];
 function cover(id,b){const r=reg(b.country),s=st(b);
   return `<button class="cv ${s}" data-open="${esc(id)}" style="--c:${r[2]}" aria-label="${esc(b.title)}（${LABEL[s]}）">
-<span class="no">${b.n?'No.'+esc(b.n):'追加した本'}</span><span class="ti${b.title.length>16?' s':''}">${esc(b.title)}</span><span class="ct">${esc(b.country||'')}</span>
+<span class="no">${b.n?'No.'+esc(b.n):'追加した本'}</span><span class="ti${b.title.length>16?' s':''}">${esc(b.title)}</span>${otOf(b)?`<span class="ot" dir="auto">${esc(otOf(b))}</span>`:''}<span class="ct">${esc(b.country||'')}</span>
 ${s==='done'?'<span class="stamp">読了</span>':s==='reading'?'<span class="rib"></span>':''}</button>`}
 const meta=b=>[b.author,b.country,b.age].filter(Boolean).join('・');
 function row(id,b){const s=st(b),r=reg(b.country);
@@ -249,7 +255,7 @@ function row(id,b){const s=st(b),r=reg(b.country);
 
 /* ---------- views ---------- */
 function filtered(){const q=S.q.trim().toLowerCase();
-  let r=all().filter(([,b])=>(S.st==='all'||st(b)===S.st)&&(S.age==='all'||b.age===S.age)&&(!q||[b.title,b.author,b.country,b.age,b.memo].join(' ').toLowerCase().includes(q)));
+  let r=all().filter(([,b])=>(S.st==='all'||st(b)===S.st)&&(S.age==='all'||b.age===S.age)&&(!q||[b.title,b.author,b.country,b.age,b.memo,otOf(b)].join(' ').toLowerCase().includes(q)));
   const by={n:(a,b)=>(a[1].order||0)-(b[1].order||0),kana:(a,b)=>a[1].title.localeCompare(b[1].title,'ja'),done:(a,b)=>(b[1].done||'').localeCompare(a[1].done||'')||(a[1].order||0)-(b[1].order||0)};
   return r.sort(by[S.sort]||by.n)}
 function renderShelf(){
@@ -280,7 +286,8 @@ function renderStats(){
   $('mon').innerHTML=M.map(m=>`<div><b>${m[1]||''}</b><i style="height:${m[1]/mx*100}%"></i>${m[0]}月</div>`).join('');
   const hb=(label,c,d,t)=>`<div class="hb"><span>${label}</span><div class="tr"><i style="width:${t?d/t*100:0}%;--c:${c}"></i></div><span>${d} / ${t}</span></div>`;
   $('reg').innerHTML=REG.map(r=>{const T=A.filter(([,b])=>reg(b.country)[0]===r[0]);return T.length?hb(r[1],r[2],T.filter(([,b])=>st(b)==='done').length,T.length):''}).join('');
-  $('ages').innerHTML=AGES.map(a=>{const T=A.filter(([,b])=>b.age===a[0]);return hb(a[0],'var(--done)',T.filter(([,b])=>st(b)==='done').length,T.length)}).join('')}
+  $('ages').innerHTML=AGES.map(a=>{const T=A.filter(([,b])=>b.age===a[0]);return hb(a[0],'var(--done)',T.filter(([,b])=>st(b)==='done').length,T.length)}).join('')
+  const U=all().filter(([,b])=>OTU.has(b.n)&&!otOf(b));$('otp').hidden=!U.length;$('otn').textContent=U.map(([,b])=>'No.'+b.n+' '+b.title).join('／')+'（分かったら表紙に入れます）'}
 function renderAll(){renderShelf();renderReading();renderStats();
   if(sheetId&&sheetId!=='new'){const ae=document.activeElement;if(!$('sheet').contains(ae)||ae.closest('.seg,.stars,.x'))renderSheet()}}
 
@@ -308,7 +315,7 @@ function renderSheet(){const sh=$('sheet');
 <details style="margin-top:12px"><summary>まとめて追加する（1行に1冊）</summary><label class="fl">タイトル一覧<textarea id="bulk" placeholder="タイトル / 作者"></textarea></label>
 <p class="note">「タイトル / 作者」と書くと作者も入ります。同じタイトルは追加しません。</p><div class="btns" style="margin-top:10px"><button class="pb" id="bulkb">まとめて追加</button></div></details>`;return}
   const b=books.get(sheetId);if(!b){closeSheet();return}const s=st(b),r=Number(b.rating)||0;
-  sh.innerHTML=`<div class="grab"></div><div class="sh">${cover(sheetId,b)}<div><h2>${esc(b.title)}</h2><p>${b.n?'No.'+esc(b.n)+'<br>':''}${esc(b.author||'')}<br>${esc([b.country,b.age].filter(Boolean).join('・'))}</p></div><button class="x" data-close aria-label="閉じる">${IC.x}</button></div>
+  sh.innerHTML=`<div class="grab"></div><div class="sh">${cover(sheetId,b)}<div><h2>${esc(b.title)}</h2>${otOf(b)?`<div class="otl" dir="auto">${esc(otOf(b))}</div>`:(OTU.has(b.n)?'<div class="otl">原題：未確認</div>':'')}<p>${b.n?'No.'+esc(b.n)+'<br>':''}${esc(b.author||'')}<br>${esc([b.country,b.age].filter(Boolean).join('・'))}</p></div><button class="x" data-close aria-label="閉じる">${IC.x}</button></div>
 <div class="seg" role="group" aria-label="読書の状態">${['unread','reading','done'].map(k=>`<button class="${k}" data-set="${k}" aria-pressed="${s===k}">${LABEL[k]}</button>`).join('')}</div>
 <div class="fl">評価<div class="stars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${i<=r?'on':''}" aria-label="星${i}つ" aria-pressed="${i<=r}">${IC.star}</button>`).join('')}</div></div>
 <label class="fl">読み終えた日<input type="date" id="f-done" data-f="done" value="${esc(b.done||'')}"></label>

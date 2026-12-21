@@ -40,7 +40,7 @@ iPhone・iPad では、Safari の共有ボタンから「ホーム画面に追�
 | ファイル | 内容 |
 | --- | --- |
 | `index.html` | アプリ本体（HTML・CSS・JavaScript） |
-| `books.json` | 125作品のデータ（番号・タイトル・作者・国・対象年齢） |
+| `books.json` | 125作品のデータ（番号・タイトル・作者・国・対象年齢）（`ot`＝原題・`otu`＝原題未確認） |
 | `manifest.webmanifest` | ホーム画面に追加するための設定 |
 | `sw.js` | オフラインで開けるようにするための Service Worker |
 | `icon-*-v3.png` / `apple-touch-icon-v3.png` / `favicon-32-v3.png` | アイコン（Geminiで作成・I2r5） |
